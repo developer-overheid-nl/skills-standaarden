@@ -5,6 +5,13 @@ Alle noemenswaardige wijzigingen aan deze plugin worden hier gedocumenteerd.
 Het formaat is gebaseerd op [Keep a Changelog](https://keepachangelog.com/nl/1.1.0/)
 en dit project volgt [Semantic Versioning](https://semver.org/lang/nl/).
 
+## [0.9.5](https://github.com/developer-overheid-nl/skills-standaarden/compare/v0.9.4...v0.9.5) (2026-12-03)
+
+
+### Opgelost
+
+* **ls-dk:** POLL-principe uit consultatieversie Grote Berichten 3.9 ([#1017](https://github.com/developer-overheid-nl/skills-standaarden/issues/1017)) ([82540e0](https://github.com/developer-overheid-nl/skills-standaarden/commit/82540e037ef6c6ec2cfc09c92ee6316db5269647))
+
 ## [0.9.4](https://github.com/developer-overheid-nl/skills-standaarden/compare/v0.9.3...v0.9.4) (2026-11-07)
 
 
