@@ -8,16 +8,15 @@ Dit document beschrijft bekende discrepanties tussen GitHub-repository tags en d
 
 | Repository | Gepubliceerde versie (DEF) | Laatste GitHub-tag | Discrepantie |
 |-----------|---------------------------|-------------------|-------------|
-| [API-mod-geospatial](https://github.com/logius-standaarden/API-mod-geospatial) | [v1.0.3](https://gitdocumentatie.logius.nl/publicatie/api/mod-geo/1.0.3/) | `1.0.2` | Tag achter: publicatie v1.0.3 vs tag 1.0.2 |
+| [API-mod-geospatial](https://github.com/logius-standaarden/API-mod-geospatial) | [v1.0.4](https://gitdocumentatie.logius.nl/publicatie/api/mod-geo/1.0.4/) | `v1.0.4` | **Opgelost** (december 2026): tag `v1.0.4` hoort bij publicatie v1.0.4 |
 | [ADR-Beheermodel](https://github.com/logius-standaarden/ADR-Beheermodel) | [v1.0](https://gitdocumentatie.logius.nl/publicatie/api/adr-beheer/1.0/) | `10r4` | Tag-formaat afwijkend: publicatie v1.0 vs tag `10r4` |
 
 ### Details API-mod-geospatial
 
-- **Alle bekende tags:** `1.0.2`, `1.0.1`, `1.0.0`
+- **Opgelost:** v1.0.4 is gepubliceerd (layout-patch, upstream PR #21) en heeft wel een tag, `v1.0.4` (let op het `v`-voorvoegsel, de oudere tags hebben dat niet)
+- **Alle bekende tags:** `v1.0.4`, `1.0.2`, `1.0.1`, `1.0.0`
 - **Geen GitHub Releases** aangemaakt
-- De tag `1.0.2` bestaat op GitHub, maar de gepubliceerde versie op gitdocumentatie is `1.0.3`
-- Er is geen tag `1.0.3` in de repository
-- Dit wijst erop dat de publicatie v1.0.3 is doorgevoerd zonder een bijbehorende Git-tag aan te maken
+- Historie: v1.0.3 werd gepubliceerd zonder Git-tag, waardoor tag `1.0.2` een patchversie achterliep
 
 ### Details ADR-Beheermodel
 
@@ -48,7 +47,7 @@ De SKILL.md beschrijft de werkversie als "lopende ontwikkeling richting de volge
 
 ## Keuze in SKILL.md
 
-De skill gebruikt versienummers van gitdocumentatie.logius.nl als bron van waarheid voor vastgestelde (DEF) versies. De GitHub-tag van API-mod-geospatial loopt één patchversie achter; dit is hetzelfde patroon als bij andere Logius-standaarden repos (zie ook [ls-dk/conflicts.md](../ls-dk/conflicts.md)). ADR-Beheermodel heeft een afwijkend tag-formaat (`10r4` vs DEF v1.0). Transport Security wordt beschreven met de feitelijke drieledige status (ingebed, leeswijzer, gearchiveerd). Als tags worden bijgewerkt of de leeswijzer wordt aangepast, moeten deze conflicten opnieuw worden beoordeeld.
+De skill gebruikt versienummers van gitdocumentatie.logius.nl als bron van waarheid voor vastgestelde (DEF) versies. De GitHub-tag van API-mod-geospatial liep tot v1.0.4 één patchversie achter; dit is hetzelfde patroon als bij andere Logius-standaarden repos (zie ook [ls-dk/conflicts.md](../ls-dk/conflicts.md)). ADR-Beheermodel heeft een afwijkend tag-formaat (`10r4` vs DEF v1.0). Transport Security wordt beschreven met de feitelijke drieledige status (ingebed, leeswijzer, gearchiveerd). Als tags worden bijgewerkt of de leeswijzer wordt aangepast, moeten deze conflicten opnieuw worden beoordeeld.
 
 ## Licentie-status GitHub-repositories
 
@@ -71,7 +70,7 @@ De W3C Software License is afkomstig van het ReSpec-template en dekt de tooling-
 
 ## Referenties
 
-- Publicatie API-mod-geospatial: https://gitdocumentatie.logius.nl/publicatie/api/mod-geo/1.0.3/
+- Publicatie API-mod-geospatial: https://gitdocumentatie.logius.nl/publicatie/api/mod-geo/1.0.4/
 - GitHub repo: https://github.com/logius-standaarden/API-mod-geospatial
 - GitHub tags: https://github.com/logius-standaarden/API-mod-geospatial/tags
 - Publicatie ADR-Beheermodel: https://gitdocumentatie.logius.nl/publicatie/api/adr-beheer/1.0/
