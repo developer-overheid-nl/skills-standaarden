@@ -5,6 +5,13 @@ Alle noemenswaardige wijzigingen aan deze plugin worden hier gedocumenteerd.
 Het formaat is gebaseerd op [Keep a Changelog](https://keepachangelog.com/nl/1.1.0/)
 en dit project volgt [Semantic Versioning](https://semver.org/lang/nl/).
 
+## [0.9.6](https://github.com/developer-overheid-nl/skills-standaarden/compare/v0.9.5...v0.9.6) (2026-12-05)
+
+
+### Opgelost
+
+* **ls-api:** Geospatial-module naar vastgestelde v1.0.4 ([#1030](https://github.com/developer-overheid-nl/skills-standaarden/issues/1030)) ([f15b84a](https://github.com/developer-overheid-nl/skills-standaarden/commit/f15b84a06587369368c547870e890c9b962cff3a))
+
 ## [0.9.5](https://github.com/developer-overheid-nl/skills-standaarden/compare/v0.9.4...v0.9.5) (2026-12-03)
 
 
