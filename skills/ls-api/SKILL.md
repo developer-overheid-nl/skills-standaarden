@@ -255,35 +255,31 @@ async def problem_json_handler(request: Request, exc: HTTPException):
 
 ## OAS valideren
 
-OpenAPI-specs worden tegen de ADR-ruleset gevalideerd. Er zijn twee varianten van de Spectral-ruleset in omloop:
+OpenAPI-specs worden gevalideerd tegen de ADR-ruleset voor Spectral. Er is één ruleset. Logius beheert die in de repository van de standaard (`Logius-standaarden/API-Design-Rules`, bestand `media/linter.yaml`), en developer.overheid.nl publiceert hem op een vaste URL:
 
-- **DON-hosted** (`https://static.developer.overheid.nl/adr/ruleset.yaml`) — 11 regels
-- **GitHub** (`logius-standaarden/API-Design-Rules`, `media/linter.yaml`) — 22 regels, met aanvullende checks voor naamgeving, contactinformatie, datum/tijd en foutafhandeling
+```bash
+spectral lint -r https://static.developer.overheid.nl/adr/ruleset.yaml openapi.yaml
+```
+
+Gebruik die URL in projecten en CI. Het bestand in de Logius-repository is de bron; de DON-URL is het distributiepunt, geen aparte variant. Wijkt de inhoud op een moment af, dan loopt de publicatie achter en is de Logius-repository leidend.
 
 Voor de praktische uitvoering (CLI-commando's voor de DON Checker en Spectral, CI-integratie, ruleset inspecteren) zie de `don-tools` skill in [developer-overheid-nl/skills-developer-overheid-nl](https://github.com/developer-overheid-nl/skills-developer-overheid-nl).
 
 ### Belangrijke regels
 
-Kern (DON-naam / GitHub-naam):
-- `include-major-version-in-uri` / `nlgov:include-major-version-in-uri` - Major versie in URI pad
-- `paths-no-trailing-slash` / `nlgov:paths-no-trailing-slash` - Geen trailing slashes
-- `paths-kebab-case` / `nlgov:paths-kebab-case` - Kebab-case padsegmenten
-- `http-methods` / `nlgov:http-methods` - Alleen standaard HTTP methoden
-- `missing-version-header` / `nlgov:missing-version-header` - Version header in 2xx/3xx responses
-- `use-problem-schema` / `nlgov:use-problem-schema` - Problem+json voor fouten
+De regels hebben het prefix `nlgov:`. Een greep:
 
-Alleen in de GitHub-versie (22 regels totaal, 11 extra t.o.v. DON):
-- `nlgov:query-keys-camel-case` - camelCase query parameters
-- `nlgov:info-contact-fields-exist` - Contactinformatie velden aanwezig
-- `info-contact` - Contactobject aanwezig (zonder `nlgov:` prefix)
-- `nlgov:semver` - Semantic versioning formaat
-- `nlgov:openapi-root-exists` - OpenAPI root object aanwezig
-- `oas3-api-servers` - Servers array aanwezig (built-in regel op error gezet)
-- `nlgov:problem-schema-members` - Verplichte velden in problem+json schema (RFC 9457)
-- `nlgov:date-time-ensure-timezone` - Datum/tijd velden met timezone
-- `nlgov:time-without-timezone` - Detecteert `time` format zonder timezone
-- `nlgov:specify-format-for-date-and-time` - Verplicht format voor datum/tijd properties
-- `nlgov:use-date-instead-of-datetime` - Gebruik `date` i.p.v. `date-time` waar geen tijd nodig is
+- `nlgov:include-major-version-in-uri` - Major versie in URI-pad
+- `nlgov:paths-no-trailing-slash` - Geen trailing slashes
+- `nlgov:paths-kebab-case` - Kebab-case padsegmenten
+- `nlgov:query-keys-camel-case` - camelCase query-parameters
+- `nlgov:http-methods` - Alleen standaard HTTP-methoden
+- `nlgov:missing-version-header` - `API-Version` header in 2xx/3xx responses
+- `nlgov:semver` - Semantic versioning in `info.version`
+- `nlgov:info-contact-fields-exist` - Contactinformatie aanwezig
+- `nlgov:servers-use-https` - Servers via HTTPS
+- `nlgov:use-problem-schema` / `nlgov:problem-schema-members` - Problem+json voor fouten (RFC 9457)
+- `nlgov:date-time-ensure-timezone` / `nlgov:specify-format-for-date-and-time` - Datum/tijd met format en tijdzone
 
 ## Achtergrondinfo
 
