@@ -255,13 +255,13 @@ async def problem_json_handler(request: Request, exc: HTTPException):
 
 ## OAS valideren
 
-OpenAPI-specs worden gevalideerd tegen de ADR-ruleset voor Spectral. Er is één ruleset. Logius beheert die in de repository van de standaard (`Logius-standaarden/API-Design-Rules`, bestand `media/linter.yaml`), en developer.overheid.nl publiceert hem op een vaste URL:
+OpenAPI-specs worden gevalideerd tegen de ADR-ruleset voor Spectral. Er is één ruleset per ADR-versie. Logius beheert die in de repository van de standaard (`Logius-standaarden/API-Design-Rules`, bestand `media/linter.yaml`) en publiceert hem bij elke versie op gitdocumentatie.logius.nl. developer.overheid.nl verwijst er met een vaste URL per versie naar:
 
 ```bash
-spectral lint -r https://static.developer.overheid.nl/adr/ruleset.yaml openapi.yaml
+spectral lint -r https://static.developer.overheid.nl/adr/2.2/ruleset.yaml openapi.yaml
 ```
 
-Gebruik die URL in projecten en CI. Het bestand in de Logius-repository is de bron; de DON-URL is het distributiepunt, geen aparte variant. Wijkt de inhoud op een moment af, dan loopt de publicatie achter en is de Logius-repository leidend.
+Gebruik de URL met versie in projecten en CI, voor de vastgestelde ADR 2.2 dus `/adr/2.2/ruleset.yaml`. De oudere URL zonder versie (`/adr/ruleset.yaml`) blijft voor bestaande pipelines naar de ruleset van ADR 2.1 wijzen. Het is geen aparte variant.
 
 Voor de praktische uitvoering (CLI-commando's voor de DON Checker en Spectral, CI-integratie, ruleset inspecteren) zie de `don-tools` skill in [developer-overheid-nl/skills-developer-overheid-nl](https://github.com/developer-overheid-nl/skills-developer-overheid-nl).
 
