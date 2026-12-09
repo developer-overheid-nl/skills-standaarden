@@ -5,6 +5,14 @@ Alle noemenswaardige wijzigingen aan deze plugin worden hier gedocumenteerd.
 Het formaat is gebaseerd op [Keep a Changelog](https://keepachangelog.com/nl/1.1.0/)
 en dit project volgt [Semantic Versioning](https://semver.org/lang/nl/).
 
+## [0.9.7](https://github.com/developer-overheid-nl/skills-standaarden/compare/v0.9.6...v0.9.7) (2026-12-09)
+
+
+### Opgelost
+
+* **ls-api:** valideer met de ADR Checker, geen losse rulesets meer ([#1032](https://github.com/developer-overheid-nl/skills-standaarden/issues/1032)) ([018ae6c](https://github.com/developer-overheid-nl/skills-standaarden/commit/018ae6c60b3f74c971116e54a870ac2a384e7ca4))
+* **ls-api:** voorstelversie API-mod-geospatial v1.1.0 met JSON-FG ([#1042](https://github.com/developer-overheid-nl/skills-standaarden/issues/1042)) ([89a2ef2](https://github.com/developer-overheid-nl/skills-standaarden/commit/89a2ef2f4c538b867ea51079ae76686e165967be))
+
 ## [0.9.6](https://github.com/developer-overheid-nl/skills-standaarden/compare/v0.9.5...v0.9.6) (2026-12-05)
 
 
