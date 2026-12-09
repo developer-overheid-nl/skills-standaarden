@@ -16,6 +16,7 @@ Dit document beschrijft bekende discrepanties tussen GitHub-repository tags en d
 - **Opgelost:** v1.0.4 is gepubliceerd (layout-patch, upstream PR #21) en heeft wel een tag, `v1.0.4` (let op het `v`-voorvoegsel, de oudere tags hebben dat niet)
 - **Alle bekende tags:** `v1.0.4`, `1.0.2`, `1.0.1`, `1.0.0`
 - **Geen GitHub Releases** aangemaakt
+- **Voorstelversie:** v1.1.0 is op 2026-12-08 gepubliceerd met `specStatus: VV` (JSON-FG als extra encoding). Nog geen tag; v1.0.4 blijft de DEF-versie tot de vaststelling
 - Historie: v1.0.3 werd gepubliceerd zonder Git-tag, waardoor tag `1.0.2` een patchversie achterliep
 
 ### Details ADR-Beheermodel

@@ -162,6 +162,8 @@ Verplichte security headers in alle API-responses:
 
 Normatief onderdeel van ADR v2.2.0 (`/core/modules/geospatial`). Verplicht bij geospatiale data. Regelt GeoJSON encodering, bounding box filtering, en coördinaatsystemen (CRS). Zie de [vastgestelde versie](https://gitdocumentatie.logius.nl/publicatie/api/mod-geo/1.0.4/). v1.0.4 is een layout-patch (regelblokken in dezelfde opmaak als Signing en Encryption); de regels zijn gelijk aan v1.0.3.
 
+Sinds 8 december 2026 staat [v1.1.0](https://gitdocumentatie.logius.nl/publicatie/api/mod-geo/1.1.0/) als voorstelversie gepubliceerd (`specStatus: VV`), nog niet vastgesteld. v1.1.0 voegt JSON-FG (`application/fg+json`, OGC Features and Geometries JSON) toe als uitwisselformaat naast GeoJSON: de ondersteunde encodings staan als `alternate`-links op de `items`-endpoints, in de OpenAPI-responses en in de conformance. De regel-ID's (`/geo/*`) zijn gelijk aan v1.0.4. Tot de vaststelling blijft v1.0.4 de normatieve versie.
+
 ### Signing Module (JAdES) — v1.0.0 vastgesteld
 
 Vastgesteld als [v1.0.0](https://gitdocumentatie.logius.nl/publicatie/api/mod-signing/1.0.0/) (gepubliceerd september 2026, `specStatus: DEF`). Normatief onderdeel van ADR v2.2.0 via `/core/modules/signing`.
