@@ -5,6 +5,14 @@ Alle noemenswaardige wijzigingen aan deze plugin worden hier gedocumenteerd.
 Het formaat is gebaseerd op [Keep a Changelog](https://keepachangelog.com/nl/1.1.0/)
 en dit project volgt [Semantic Versioning](https://semver.org/lang/nl/).
 
+## [0.9.8](https://github.com/developer-overheid-nl/skills-standaarden/compare/v0.9.7...v0.9.8) (2026-12-12)
+
+
+### Opgelost
+
+* ADR vastgestelde versie naar v2.2.3 ([#1046](https://github.com/developer-overheid-nl/skills-standaarden/issues/1046)) ([8d5b3ba](https://github.com/developer-overheid-nl/skills-standaarden/commit/8d5b3baf2b79ca6f9dd7a2c71a5a15a42d82cd22))
+* **ls-api:** consultatie van module Pagination is gesloten ([#1050](https://github.com/developer-overheid-nl/skills-standaarden/issues/1050)) ([24229e1](https://github.com/developer-overheid-nl/skills-standaarden/commit/24229e11c1f9f3edbbaf455ee08b01fec1a08597))
+
 ## [0.9.7](https://github.com/developer-overheid-nl/skills-standaarden/compare/v0.9.6...v0.9.7) (2026-12-09)
 
 
