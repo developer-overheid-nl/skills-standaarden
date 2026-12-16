@@ -264,7 +264,7 @@ Fsc-Transaction-Id: 550e8400-e29b-41d4-a716-446655440000
 
 ### Logvelden
 
-Een logrecord bevat de volgende velden (zie de [OpenAPI-specificatie](https://github.com/logius-standaarden/fsc-logging/blob/develop/media/logging.yaml)):
+Velden van een logrecord volgens de [OpenAPI-specificatie](https://github.com/logius-standaarden/fsc-logging/blob/develop/media/logging.yaml). `trace_id` en `span_id` staan in de werkversie (december 2026), nog niet in v1.1.0:
 
 | Veld | Verplicht | Beschrijving |
 |------|-----------|-------------|
@@ -279,15 +279,12 @@ Een logrecord bevat de volgende velden (zie de [OpenAPI-specificatie](https://gi
 | `trace_id` | nee | `trace-id` uit de W3C `traceparent` header (32 hex-tekens) |
 | `span_id` | nee | `parent-id` uit de W3C `traceparent` header (16 hex-tekens) |
 
-`trace_id` en `span_id` staan in de werkversie (december 2026), nog niet in de vastgestelde v1.1.0.
-
 ### Logging per component
 
 - **Outway**: logt uitgaande verzoeken met `DIRECTION_OUTGOING`, het gebruikte grant en de bestemming
 - **Inway**: logt inkomende verzoeken met `DIRECTION_INCOMING`, het gevalideerde grant en de bron
-- Beide componenten loggen dezelfde `transaction_id`, waardoor correlatie mogelijk is
+- Beide componenten loggen dezelfde `transaction_id`, waardoor correlatie mogelijk is. Kan het logrecord niet worden weggeschreven, dan weigert de component het verzoek
 - Heeft het verzoek een `traceparent` header (W3C Trace Context), dan moeten Inway en Outway daaruit `trace_id` en `span_id` overnemen. Zo sluit FSC-logging aan op OpenTelemetry-tracing (zie ook `/ls-logboek`)
-- Kan het logrecord niet worden weggeschreven, dan weigert de component het verzoek
 
 ## Implementatievoorbeelden
 
