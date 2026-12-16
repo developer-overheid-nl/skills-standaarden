@@ -5,6 +5,13 @@ Alle noemenswaardige wijzigingen aan deze plugin worden hier gedocumenteerd.
 Het formaat is gebaseerd op [Keep a Changelog](https://keepachangelog.com/nl/1.1.0/)
 en dit project volgt [Semantic Versioning](https://semver.org/lang/nl/).
 
+## [0.9.9](https://github.com/developer-overheid-nl/skills-standaarden/compare/v0.9.8...v0.9.9) (2026-12-15)
+
+
+### Opgelost
+
+* **ls-api:** linktekst voorstelversie mod-geo v1.1.0 is geen versieclaim ([#1053](https://github.com/developer-overheid-nl/skills-standaarden/issues/1053)) ([236a086](https://github.com/developer-overheid-nl/skills-standaarden/commit/236a086e40c168ca156fa4d4a36100dcd38dd7e4))
+
 ## [0.9.8](https://github.com/developer-overheid-nl/skills-standaarden/compare/v0.9.7...v0.9.8) (2026-12-12)
 
 
