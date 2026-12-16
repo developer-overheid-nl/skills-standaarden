@@ -5,6 +5,13 @@ Alle noemenswaardige wijzigingen aan deze plugin worden hier gedocumenteerd.
 Het formaat is gebaseerd op [Keep a Changelog](https://keepachangelog.com/nl/1.1.0/)
 en dit project volgt [Semantic Versioning](https://semver.org/lang/nl/).
 
+## [0.9.10](https://github.com/developer-overheid-nl/skills-standaarden/compare/v0.9.9...v0.9.10) (2026-12-16)
+
+
+### Opgelost
+
+* **ls-fsc:** logvelden volgens fsc-logging spec, met trace_id en span_id ([#1057](https://github.com/developer-overheid-nl/skills-standaarden/issues/1057)) ([06391eb](https://github.com/developer-overheid-nl/skills-standaarden/commit/06391eb4a9783b6c6e10984ed2d6ac8122e9b3e4))
+
 ## [0.9.9](https://github.com/developer-overheid-nl/skills-standaarden/compare/v0.9.8...v0.9.9) (2026-12-15)
 
 
