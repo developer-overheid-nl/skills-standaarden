@@ -45,7 +45,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           titel="[monitoring] DEF-versies wijken af van gitdocumentatie"
-          body="$(printf 'De wekelijkse controle vond verschillen tussen de vastgestelde versies in de skills en wat er op gitdocumentatie.logius.nl gepubliceerd staat.\n\n```\n%s\n```\n\nControleer per melding of de skill bijgewerkt moet worden. Let op het onderscheid:\n\n- **versie**: de skill noemt een andere versie dan de gepubliceerde\n- **status**: de gelinkte pagina heeft `specStatus` VV of WV, dus is niet vastgesteld en hoort niet in een Vastgesteld-kolom\n- **onbereikbaar**: de pagina was niet te lezen; kan tijdelijk zijn\n' "$(cat /tmp/def-versies.txt)")"
+          body="$(printf 'De wekelijkse controle vond verschillen tussen de vastgestelde versies in de skills en wat er op gitdocumentatie.logius.nl gepubliceerd staat.\n\n```\n%s\n```\n\nControleer per melding of de skill bijgewerkt moet worden. Let op het onderscheid:\n\n- **versie**: de skill noemt een andere versie dan de gepubliceerde\n- **status**: de gelinkte pagina heeft `specStatus` VV of WV, dus is niet vastgesteld en hoort niet in een Vastgesteld-kolom\n- **nieuwer**: de link wijst naar een vaste versie, maar er is inmiddels een hogere vastgestelde versie\n- **onbereikbaar**: de pagina was niet te lezen; kan tijdelijk zijn\n' "$(cat /tmp/def-versies.txt)")"
 
           bestaand="$(gh issue list --label def-versie --state open --json number,title --jq ".[] | select(.title == \"$titel\") | .number" | head -1)"
           if [ -n "$bestaand" ]; then

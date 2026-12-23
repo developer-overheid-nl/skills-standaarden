@@ -7,6 +7,8 @@ in de skill-bestanden wordt de gepubliceerde pagina opgehaald en vergeleken op:
 - **versie**: de versie in de skill vs. de versie die de pagina zelf noemt
 - **status**: `specStatus` moet `DEF` zijn; een `VV` (versie ter vaststelling) of
   `WV` (werkversie) hoort niet in een "Vastgesteld"-kolom te staan
+- **nieuwer**: linkt de skill naar een versie-specifiek pad (`.../1.0.3/`), dan wordt
+  ook de laatste versie van die publicatie opgehaald; een hogere DEF-versie is een melding
 
 Achtergrond: op 2026-09-15 bleek de *latest*-verwijzing van het OIN-Stelsel naar
 een VV-versie te wijzen, waardoor de skills een niet-vastgestelde versie als
@@ -41,6 +43,8 @@ CLAIM_PATTERN = re.compile(
 )
 
 CANONICAL_PATTERN = re.compile(r'canonical" href="\./([^"]+)"')
+# Versie-specifiek pad: .../publicatie/api/mod-geo/1.0.4/
+VERSIONED_URL_PATTERN = re.compile(r"^(.*/)[0-9][^/]*/$")
 SPEC_STATUS_PATTERN = re.compile(r'"specStatus":\s*"([A-Z]+)"')
 TITLE_PATTERN = re.compile(r"<title>([^<]*)</title>", re.IGNORECASE)
 # ReSpec-titel eindigt op het versienummer: "Digikoppeling ... REST-API 4.0.1"
@@ -92,6 +96,46 @@ def resolve_published(url):
     return version, spec_status, url
 
 
+def version_key(version):
+    """Maak een versie numeriek vergelijkbaar, zodat 1.10 hoger is dan 1.9."""
+    parts = [int(part) for part in re.findall(r"[0-9]+", version)]
+    while parts and parts[-1] == 0:
+        parts.pop()
+    return parts
+
+
+def check_newer(url, claimed):
+    """Meld claims op een versie-specifiek pad waarvoor een hogere DEF-versie bestaat.
+
+    Zo'n pad blijft altijd dezelfde versie tonen, dus een nieuwe publicatie is alleen
+    te zien op het bovenliggende pad.
+    """
+    match = VERSIONED_URL_PATTERN.match(url)
+    if not match:
+        return []
+
+    latest, spec_status, resolved = resolve_published(match.group(1))
+    if latest is None:
+        return [
+            {
+                "soort": "onbereikbaar",
+                "melding": f"kon de laatste versie niet lezen op {resolved}",
+            }
+        ]
+    # De latest-verwijzing kan naar een VV-versie wijzen; die is niet vastgesteld.
+    if spec_status != "DEF":
+        return []
+
+    return [
+        {
+            "soort": "nieuwer",
+            "melding": f"{location} noemt v{version}, de laatste vastgestelde versie is {latest}",
+        }
+        for version, location in claimed
+        if version_key(latest) > version_key(version)
+    ]
+
+
 def collect_claims():
     """Verzamel alle DEF-versieclaims uit de skill-bestanden, gegroepeerd per URL."""
     claims = {}
@@ -139,6 +183,7 @@ def check(url, claimed):
                 }
             )
 
+    problems.extend(check_newer(url, claimed))
     return problems, published, spec_status
 
 
