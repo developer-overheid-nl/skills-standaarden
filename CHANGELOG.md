@@ -5,6 +5,13 @@ Alle noemenswaardige wijzigingen aan deze plugin worden hier gedocumenteerd.
 Het formaat is gebaseerd op [Keep a Changelog](https://keepachangelog.com/nl/1.1.0/)
 en dit project volgt [Semantic Versioning](https://semver.org/lang/nl/).
 
+## [0.9.11](https://github.com/developer-overheid-nl/skills-standaarden/compare/v0.9.10...v0.9.11) (2026-12-23)
+
+
+### Opgelost
+
+* officiële statusnaam 'versie ter vaststelling' in plaats van 'voorstelversie' ([#1070](https://github.com/developer-overheid-nl/skills-standaarden/issues/1070)) ([7486057](https://github.com/developer-overheid-nl/skills-standaarden/commit/74860577c353aef04986572ae4b11c0035741dbf))
+
 ## [0.9.10](https://github.com/developer-overheid-nl/skills-standaarden/compare/v0.9.9...v0.9.10) (2026-12-16)
 
 
