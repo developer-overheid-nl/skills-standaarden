@@ -1,7 +1,7 @@
 """Tests voor scripts/check_def_versions.py."""
 
 import responses
-from check_def_versions import CLAIM_PATTERN, check, resolve_published
+from check_def_versions import CLAIM_PATTERN, check, resolve_published, version_key
 
 BASE = "https://gitdocumentatie.logius.nl/publicatie/dk/oin/"
 
@@ -108,6 +108,7 @@ class TestCheck:
         # De aanleiding voor dit script: een VV-versie in een Vastgesteld-kolom.
         url = f"{BASE}3.0.1/"
         responses.add(responses.GET, url, body=respec_page("OIN Stelsel 3.0.1", "VV"))
+        responses.add(responses.GET, BASE, body=respec_page("OIN Stelsel 2.2.2", "DEF"))
         problems, _, spec_status = check(url, [("3.0.1", "skills/ls-dk/SKILL.md:47")])
         assert [p["soort"] for p in problems] == ["status"]
         assert spec_status == "VV"
@@ -117,3 +118,47 @@ class TestCheck:
         responses.add(responses.GET, BASE, status=500)
         problems, _, _ = check(BASE, [("2.2.2", "skills/x:1")])
         assert [p["soort"] for p in problems] == ["onbereikbaar"]
+
+
+# --- check_newer() via check() ---
+
+
+class TestNewerVersion:
+    URL = f"{BASE}2.2.1/"
+
+    def add_pages(self, latest_title, latest_status):
+        responses.add(responses.GET, self.URL, body=respec_page("OIN Stelsel 2.2.1", "DEF"))
+        responses.add(responses.GET, BASE, body=respec_page(latest_title, latest_status))
+
+    @responses.activate
+    def test_nieuwere_def_gemeld(self):
+        # De gelinkte versie klopt en is DEF, maar er is inmiddels een nieuwere.
+        self.add_pages("OIN Stelsel 2.2.2", "DEF")
+        problems, _, _ = check(self.URL, [("2.2.1", "skills/ls-dk/SKILL.md:47")])
+        assert [p["soort"] for p in problems] == ["nieuwer"]
+        assert "skills/ls-dk/SKILL.md:47" in problems[0]["melding"]
+        assert "2.2.2" in problems[0]["melding"]
+
+    @responses.activate
+    def test_nieuwere_vv_niet_gemeld(self):
+        self.add_pages("OIN Stelsel 3.0.1", "VV")
+        problems, _, _ = check(self.URL, [("2.2.1", "skills/x:1")])
+        assert problems == []
+
+    @responses.activate
+    def test_zelfde_versie_niet_gemeld(self):
+        self.add_pages("OIN Stelsel 2.2.1", "DEF")
+        problems, _, _ = check(self.URL, [("2.2.1", "skills/x:1")])
+        assert problems == []
+
+    @responses.activate
+    def test_laatste_versie_onbereikbaar(self):
+        responses.add(responses.GET, self.URL, body=respec_page("OIN Stelsel 2.2.1", "DEF"))
+        responses.add(responses.GET, BASE, status=503)
+        problems, _, _ = check(self.URL, [("2.2.1", "skills/x:1")])
+        assert [p["soort"] for p in problems] == ["onbereikbaar"]
+
+    def test_versies_numeriek_vergeleken(self):
+        assert version_key("1.10") > version_key("1.9")
+        assert version_key("1.0.4") > version_key("1.0")
+        assert version_key("1.0") == version_key("1.0.0")
