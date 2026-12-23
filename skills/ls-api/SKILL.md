@@ -1,6 +1,6 @@
 ---
 name: ls-api
-description: "NL GOV API Design Rules (ADR): normatieve regels voor REST APIs: naming, versioning, problem+json, transport security, signing, encryption, geo, Spectral ADR-ruleset."
+description: "NL GOV API Design Rules (ADR): normatieve regels voor REST APIs: naming, versioning, problem+json, transport security, signing, encryption, geo, valideren met de ADR Checker."
 allowed-tools:
   - Bash(gh api *)
   - Bash(gh issue list *)
@@ -58,14 +58,14 @@ Modules hebben geen eigen vaststellingsproces — ze ontlenen hun status aan de 
 
 | Repository | Beschrijving | Licentie | Vastgesteld | Draft |
 |-----------|-------------|--------|------------|-------|
-| [API-Design-Rules](https://github.com/logius-standaarden/API-Design-Rules) | Hoofdspecificatie (ADR) | [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/legalcode.en) | [v2.2.2](https://gitdocumentatie.logius.nl/publicatie/api/adr/2.2.2/) | [Draft](https://logius-standaarden.github.io/API-Design-Rules/) |
+| [API-Design-Rules](https://github.com/logius-standaarden/API-Design-Rules) | Hoofdspecificatie (ADR) | [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/legalcode.en) | [v2.2.3](https://gitdocumentatie.logius.nl/publicatie/api/adr/2.2.3/) | [Draft](https://logius-standaarden.github.io/API-Design-Rules/) |
 | [ADR-Beheermodel](https://github.com/logius-standaarden/ADR-Beheermodel) | Beheermodel voor de ADR standaard — **gearchiveerd**, vervangen door API-Standaarden-Beheermodel | [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/legalcode.en) | [v1.0](https://gitdocumentatie.logius.nl/publicatie/api/adr-beheer/1.0/) | - |
 | [API-Standaarden-Beheermodel](https://github.com/logius-standaarden/API-Standaarden-Beheermodel) | Overkoepelend beheermodel API-standaarden | [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/legalcode.en) | - | [Draft](https://logius-standaarden.github.io/API-Standaarden-Beheermodel/) |
-| [API-mod-geospatial](https://github.com/logius-standaarden/API-mod-geospatial) | Module: Geospatial (GeoJSON, CRS) — normatief in ADR v2.2.0 (`/core/modules/geospatial`) | [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/legalcode.en) | [v1.0.3](https://gitdocumentatie.logius.nl/publicatie/api/mod-geo/1.0.3/) | [Draft](https://logius-standaarden.github.io/API-mod-geospatial/) |
+| [API-mod-geospatial](https://github.com/logius-standaarden/API-mod-geospatial) | Module: Geospatial (GeoJSON, CRS) — normatief in ADR v2.2.0 (`/core/modules/geospatial`) | [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/legalcode.en) | [v1.0.4](https://gitdocumentatie.logius.nl/publicatie/api/mod-geo/1.0.4/) | [Draft](https://logius-standaarden.github.io/API-mod-geospatial/) |
 | [API-mod-transport-security](https://github.com/logius-standaarden/API-mod-transport-security) | Module: Transport Security — **gearchiveerd**; inhoud ingebed in de hoofdspecificatie sinds ADR v2.1.0 (v2.2.0 sectie 2.11) | [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/legalcode.en) | - | - |
 | [API-mod-signing](https://github.com/logius-standaarden/API-mod-signing) | Module: HTTP Message Signing — normatief in ADR v2.2.0 (`/core/modules/signing`) | [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/legalcode.en) | [v1.0.0](https://gitdocumentatie.logius.nl/publicatie/api/mod-signing/1.0.0/) | [Draft](https://logius-standaarden.github.io/API-mod-signing/) |
 | [API-mod-encryption](https://github.com/logius-standaarden/API-mod-encryption) | Module: Encryption (JWE) — normatief in ADR v2.2.0 (`/core/modules/encryption`) | [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/legalcode.en) | [v1.0.0](https://gitdocumentatie.logius.nl/publicatie/api/mod-encryption/1.0.0/) | [Draft](https://logius-standaarden.github.io/API-mod-encryption/) |
-| [API-mod-pagination](https://github.com/logius-standaarden/API-mod-pagination) | Module: Pagination (naamgeving en velden voor paginering) — in openbare consultatie tot 4 december 2026, nog niet normatief | [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/legalcode.en) | - ([consultatieversie](https://logius-standaarden.github.io/Openbare-Consultaties/2026-11-pagination-kennisplatform/API-mod-pagination/)) | [Draft](https://logius-standaarden.github.io/API-mod-pagination/) |
+| [API-mod-pagination](https://github.com/logius-standaarden/API-mod-pagination) | Module: Pagination (naamgeving en velden voor paginering) — openbare consultatie gesloten op 4 december 2026, nog een werkversie en niet normatief | [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/legalcode.en) | - ([consultatieversie](https://logius-standaarden.github.io/Openbare-Consultaties/2026-11-pagination-kennisplatform/API-mod-pagination/)) | [Draft](https://logius-standaarden.github.io/API-mod-pagination/) |
 | [api-linter-impactanalyse](https://github.com/logius-standaarden/api-linter-impactanalyse) | Python tool: test Spectral regels tegen echte OpenAPI specs uit het API-register | Niet gespecificeerd | - | - |
 | [zaakgericht-werken-api](https://github.com/logius-standaarden/zaakgericht-werken-api) | API-specificatie voor zaakgericht werken — **gearchiveerd** september 2026; alleen een initiële werkversie (2025), nooit een DEF gepubliceerd | [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/legalcode.en) | - | - |
 
@@ -77,7 +77,7 @@ Modules hebben geen eigen vaststellingsproces — ze ontlenen hun status aan de 
 - Gebruik **camelCase** voor query-parameters: `?sortOrder=desc`
 - Geen trailing slashes: `/api/v1/users` (niet `/api/v1/users/`)
 - Geen bestandsextensies (gebruik Accept-header voor content negotiation)
-- Major versie in URI: `/v1/resources` (Let op: in de OAS moet dit op serverniveau worden gespecificeerd, niet in individuele paden. Dit om uit te sluiten dat één API meerdere major versies in verschillende paden heeft, wat verwarrend is. De linter controleert op aanwezigheid van major versie in server URL, niet in individuele paden.)
+- Major versie in URI: `/v1/resources` (Let op: in de OAS moet dit op serverniveau worden gespecificeerd, niet in individuele paden. Dit om uit te sluiten dat één API meerdere major versies in verschillende paden heeft, wat verwarrend is. De ADR Checker controleert op aanwezigheid van major versie in server URL, niet in individuele paden.)
 - Operaties als sub-resources: laatste padsegment mag starten met `_` (bijv. `/_search`)
 - Geen gevoelige informatie in URIs (niet beschermd door TLS)
 
@@ -121,7 +121,7 @@ Geen technische details (stack traces, interne hints) in foutmeldingen.
 - Altijd een timezone specificeren bij `date-time` velden (bijv. `2026-04-11T10:30:00+02:00`)
 - Gebruik `format: date` wanneer alleen een datum nodig is (niet `date-time`)
 - Specificeer altijd een `format` voor properties die datum of tijd bevatten
-- De Spectral linter bevat 4 regels die dit afdwingen (`date-time-ensure-timezone`, `specify-format-for-date-and-time`, `time-without-timezone`, `use-date-instead-of-datetime`)
+- De ADR Checker dwingt dit af
 
 ### Naamgeving
 
@@ -135,7 +135,7 @@ Geen technische details (stack traces, interne hints) in foutmeldingen.
 
 - OpenAPI 3.0+ specificatie verplicht
 - Publiceer JSON op standaardlocatie: `/openapi.json` (VERPLICHT); YAML (`/openapi.yaml`) is OPTIONEEL
-- Contactinformatie (`info.contact` met `name`, `email`, `url`) wordt sterk aanbevolen voor publieke APIs (ADR `/core/doc-openapi-contact`: SHOULD); de Spectral linter dwingt deze velden af als error voor publieke APIs. Verwijs naar het verantwoordelijke **team**, niet naar een individu of algemene helpdesk (`info@…`); gebruik als `url` bij voorkeur een issuetracker i.p.v. een homepage
+- Contactinformatie (`info.contact` met `name`, `email`, `url`) wordt sterk aanbevolen voor publieke APIs (ADR `/core/doc-openapi-contact`: SHOULD); de ADR Checker dwingt deze velden af als error voor publieke APIs. Verwijs naar het verantwoordelijke **team**, niet naar een individu of algemene helpdesk (`info@…`); gebruik als `url` bij voorkeur een issuetracker i.p.v. een homepage
 - CORS ondersteunen voor documentatie-toegang
 
 ## Modules
@@ -158,9 +158,11 @@ Verplichte security headers in alle API-responses:
 | `X-Frame-Options: DENY` | Clickjacking bescherming |
 | `Access-Control-Allow-Origin` | CORS beleid |
 
-### Geospatial Module (v1.0.3 — vastgesteld)
+### Geospatial Module (v1.0.4 — vastgesteld)
 
-Normatief onderdeel van ADR v2.2.0 (`/core/modules/geospatial`). Verplicht bij geospatiale data. Regelt GeoJSON encodering, bounding box filtering, en coördinaatsystemen (CRS). Zie de [vastgestelde versie](https://gitdocumentatie.logius.nl/publicatie/api/mod-geo/1.0.3/).
+Normatief onderdeel van ADR v2.2.0 (`/core/modules/geospatial`). Verplicht bij geospatiale data. Regelt GeoJSON encodering, bounding box filtering, en coördinaatsystemen (CRS). Zie de [vastgestelde versie](https://gitdocumentatie.logius.nl/publicatie/api/mod-geo/1.0.4/). v1.0.4 is een layout-patch (regelblokken in dezelfde opmaak als Signing en Encryption); de regels zijn gelijk aan v1.0.3.
+
+Sinds 8 december 2026 staat [v1.1.0](https://gitdocumentatie.logius.nl/publicatie/api/mod-geo/1.1.0/) gepubliceerd als versie ter vaststelling (`specStatus: VV`). v1.1.0 voegt JSON-FG (`application/fg+json`, OGC Features and Geometries JSON) toe als uitwisselformaat naast GeoJSON: de ondersteunde encodings staan als `alternate`-links op de `items`-endpoints, in de OpenAPI-responses en in de conformance. De regel-ID's (`/geo/*`) zijn gelijk aan v1.0.4. Tot de vaststelling blijft v1.0.4 de normatieve versie.
 
 ### Signing Module (JAdES) — v1.0.0 vastgesteld
 
@@ -255,35 +257,21 @@ async def problem_json_handler(request: Request, exc: HTTPException):
 
 ## OAS valideren
 
-OpenAPI-specs worden tegen de ADR-ruleset gevalideerd. Er zijn twee varianten van de Spectral-ruleset in omloop:
+Valideer een OpenAPI-specificatie met de [ADR Checker](https://developer.overheid.nl/kennisbank/apis/tools/api-design-rules-linter) (`don-checker`). Zonder `--version` gebruikt de checker de laatste definitieve versie van de ADR. Pin de versie in CI, zodat een run niet meeschuift zodra er een nieuwe ADR-versie uitkomt.
 
-- **DON-hosted** (`https://static.developer.overheid.nl/adr/ruleset.yaml`) — 11 regels
-- **GitHub** (`logius-standaarden/API-Design-Rules`, `media/linter.yaml`) — 22 regels, met aanvullende checks voor naamgeving, contactinformatie, datum/tijd en foutafhandeling
+```bash
+# Laatste definitieve versie
+npx @developer-overheid-nl/don-checker@latest validate --standard adr --input ./openapi.json
 
-Voor de praktische uitvoering (CLI-commando's voor de DON Checker en Spectral, CI-integratie, ruleset inspecteren) zie de `don-tools` skill in [developer-overheid-nl/skills-developer-overheid-nl](https://github.com/developer-overheid-nl/skills-developer-overheid-nl).
+# Versie gepind
+npx @developer-overheid-nl/don-checker@latest validate --standard adr --version 2.2.0 --input ./openapi.json
+```
 
-### Belangrijke regels
+Een URL of stdin (`--input -`) werkt ook als input. In de browser kan het via de [online ADR Checker](https://developer-overheid-nl.github.io/don-checker/#/adr). Logius is verantwoordelijk voor de regels die de checker toepast.
 
-Kern (DON-naam / GitHub-naam):
-- `include-major-version-in-uri` / `nlgov:include-major-version-in-uri` - Major versie in URI pad
-- `paths-no-trailing-slash` / `nlgov:paths-no-trailing-slash` - Geen trailing slashes
-- `paths-kebab-case` / `nlgov:paths-kebab-case` - Kebab-case padsegmenten
-- `http-methods` / `nlgov:http-methods` - Alleen standaard HTTP methoden
-- `missing-version-header` / `nlgov:missing-version-header` - Version header in 2xx/3xx responses
-- `use-problem-schema` / `nlgov:use-problem-schema` - Problem+json voor fouten
+Meldingen: **error** moet opgelost worden (verplichte ADR-regel), **warning** is aanbevolen, **info** is een suggestie.
 
-Alleen in de GitHub-versie (22 regels totaal, 11 extra t.o.v. DON):
-- `nlgov:query-keys-camel-case` - camelCase query parameters
-- `nlgov:info-contact-fields-exist` - Contactinformatie velden aanwezig
-- `info-contact` - Contactobject aanwezig (zonder `nlgov:` prefix)
-- `nlgov:semver` - Semantic versioning formaat
-- `nlgov:openapi-root-exists` - OpenAPI root object aanwezig
-- `oas3-api-servers` - Servers array aanwezig (built-in regel op error gezet)
-- `nlgov:problem-schema-members` - Verplichte velden in problem+json schema (RFC 9457)
-- `nlgov:date-time-ensure-timezone` - Datum/tijd velden met timezone
-- `nlgov:time-without-timezone` - Detecteert `time` format zonder timezone
-- `nlgov:specify-format-for-date-and-time` - Verplicht format voor datum/tijd properties
-- `nlgov:use-date-instead-of-datetime` - Gebruik `date` i.p.v. `date-time` waar geen tijd nodig is
+Voor de bredere bouw-flow (OAS genereren, schema-register, CI-integratie, codegen) zie de `don-tools` skill in [developer-overheid-nl/skills-developer-overheid-nl](https://github.com/developer-overheid-nl/skills-developer-overheid-nl).
 
 ## Achtergrondinfo
 

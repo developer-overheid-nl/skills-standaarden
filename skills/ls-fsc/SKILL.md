@@ -37,7 +37,7 @@ FSC heeft **vastgestelde versies** voor fsc-core, fsc-logging en fsc-external-co
 | [fsc-core](https://github.com/logius-standaarden/fsc-core) | Core specificatie: architectuur, protocol, componenten | [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/legalcode.en) | [v2.0.0](https://gitdocumentatie.logius.nl/publicatie/fsc/core/) | [Draft](https://logius-standaarden.github.io/fsc-core/) |
 | [fsc-logging](https://github.com/logius-standaarden/fsc-logging) | Module: logging specificatie voor FSC transacties | [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/legalcode.en) | [v1.1.0](https://gitdocumentatie.logius.nl/publicatie/fsc/logging/) | [Draft](https://logius-standaarden.github.io/fsc-logging/) |
 | [fsc-properties](https://github.com/logius-standaarden/fsc-properties) | Module: metadata-properties voor FSC services | [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/legalcode.en) | - | [Draft](https://logius-standaarden.github.io/fsc-properties/) |
-| [fsc-regulated-area](https://github.com/logius-standaarden/fsc-regulated-area) | Module: Regulated Area specificatie (governance zones) | [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/legalcode.en) | - | [Draft](https://logius-standaarden.github.io/fsc-regulated-area/) |
+| [fsc-regulated-area](https://github.com/logius-standaarden/fsc-regulated-area) | Module: Regulated Area specificatie (governance zones) — **gearchiveerd** november 2026, nooit vastgesteld | [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/legalcode.en) | - | [Draft](https://logius-standaarden.github.io/fsc-regulated-area/) |
 | [fsc-external-contract](https://github.com/logius-standaarden/fsc-external-contract) | Module: External Contract specificatie (afspraken tussen partijen) | [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/legalcode.en) | [v1.0.0](https://gitdocumentatie.logius.nl/publicatie/fsc/ext/) | [Draft](https://logius-standaarden.github.io/fsc-external-contract/) |
 | [fsc-extensie-template](https://github.com/logius-standaarden/fsc-extensie-template) | Richtlijn voor nieuwe FSC extensies | [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/legalcode.en) | - | [Draft](https://logius-standaarden.github.io/fsc-extensie-template/) |
 | [fsc-test-suite](https://github.com/logius-standaarden/fsc-test-suite) | Integratietests en componenttests | Niet gespecificeerd | - | - |
@@ -264,23 +264,27 @@ Fsc-Transaction-Id: 550e8400-e29b-41d4-a716-446655440000
 
 ### Logvelden
 
-Elk transactielog bevat minimaal de volgende velden:
+Velden van een logrecord volgens de [OpenAPI-specificatie](https://github.com/logius-standaarden/fsc-logging/blob/develop/media/logging.yaml). `trace_id` en `span_id` staan in de werkversie (december 2026), nog niet in v1.1.0:
 
-| Veld | Beschrijving |
-|------|-------------|
-| `transaction_id` | Uniek ID van de transactie (UUID), corresponderend met de `Fsc-Transaction-Id` header |
-| `direction` | Richting van het verzoek: `in` (ontvangen) of `out` (verzonden) |
-| `grant_hash` | Hash van het grant dat is gebruikt voor autorisatie |
-| `source` | PeerID van de verzendende partij |
-| `destination` | PeerID van de ontvangende partij |
-| `timestamp` | Tijdstip van het logmoment |
-| `service` | Naam van de aangeroepen service |
+| Veld | Verplicht | Beschrijving |
+|------|-----------|-------------|
+| `transaction_id` | ja | Uniek ID van de transactie, corresponderend met de `Fsc-Transaction-Id` header |
+| `direction` | ja | Richting: `DIRECTION_INCOMING` of `DIRECTION_OUTGOING` |
+| `grant_hash` | ja | Hash van het grant dat is gebruikt voor autorisatie |
+| `source` | ja | Verzendende partij (object, eventueel gedelegeerd) |
+| `destination` | ja | Ontvangende partij (object, eventueel gedelegeerd) |
+| `service_name` | ja | Naam van de aangeroepen service |
+| `created_at` | ja | Tijdstip van het logmoment (uint64) |
+| `additional_data` | nee | JSON-object met vrije key-value-paren |
+| `trace_id` | nee | `trace-id` uit de W3C `traceparent` header (32 hex-tekens) |
+| `span_id` | nee | `parent-id` uit de W3C `traceparent` header (16 hex-tekens) |
 
 ### Logging per component
 
-- **Outway**: logt uitgaande verzoeken met `direction: out`, het gebruikte grant en de bestemming
-- **Inway**: logt inkomende verzoeken met `direction: in`, het gevalideerde grant en de bron
-- Beide componenten loggen dezelfde `transaction_id`, waardoor correlatie mogelijk is
+- **Outway**: logt uitgaande verzoeken met `DIRECTION_OUTGOING`, het gebruikte grant en de bestemming
+- **Inway**: logt inkomende verzoeken met `DIRECTION_INCOMING`, het gevalideerde grant en de bron
+- Beide componenten loggen dezelfde `transaction_id`, waardoor correlatie mogelijk is. Kan het logrecord niet worden weggeschreven, dan weigert de component het verzoek
+- Heeft het verzoek een `traceparent` header (W3C Trace Context), dan moeten Inway en Outway daaruit `trace_id` en `span_id` overnemen. Zo sluit FSC-logging aan op OpenTelemetry-tracing (zie ook `/ls-logboek`)
 
 ## Implementatievoorbeelden
 

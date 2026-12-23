@@ -108,6 +108,18 @@ De koppelvlakstandaard Grote Berichten biedt een oplossing voor het uitwisselen 
 3. Verzender uploadt het bestand via HTTPS naar het endpoint van de ontvanger
 4. Bij onderbreking kan de upload hervat worden dankzij BYTE-RANGE ondersteuning
 
+#### POLL-variant (in consultatie, versie 3.9)
+
+Versie 3.9 van de koppelvlakstandaard ligt sinds december 2026 als consultatieversie voor ([consultatieversie](https://logius-standaarden.github.io/Openbare-Consultaties/poll/Digikoppeling-Koppelvlakstandaard-GB/)). De vastgestelde versie blijft 3.8.1 met alleen PULL en PUSH. Versie 3.9 voegt een POLL-principe toe:
+
+1. Ontvanger vraagt periodiek bij een POLL-service van de verzender (via een regulier Digikoppeling-koppelvlak) of er grote bestanden voor hem klaarstaan
+2. Verzender antwoordt met de metadata van de klaarstaande bestanden, of zonder metadata als er niets klaarstaat
+3. Ontvanger haalt het bestand op zoals bij de PULL-variant
+
+- **GB021**: bestandsoverdracht bij POLL MOET voldoen aan dezelfde eisen als PULL
+- **GB022**: verzender MOET het antwoord beperken tot bestanden voor het OIN dat bij authenticatie van het POLL-verzoek is vastgesteld
+- **MD010**: bij poll bevat de metadata, net als bij pull, de `<senderUrl>`; POLL gebruikt het PULL-schema
+
 #### Kenmerken
 
 - **Hervatbaarheid**: HTTP 1.1 BYTE-RANGE ondersteuning maakt het mogelijk om onderbroken transfers te hervatten zonder opnieuw te beginnen

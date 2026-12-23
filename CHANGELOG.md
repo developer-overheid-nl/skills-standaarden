@@ -5,6 +5,57 @@ Alle noemenswaardige wijzigingen aan deze plugin worden hier gedocumenteerd.
 Het formaat is gebaseerd op [Keep a Changelog](https://keepachangelog.com/nl/1.1.0/)
 en dit project volgt [Semantic Versioning](https://semver.org/lang/nl/).
 
+## [0.9.10](https://github.com/developer-overheid-nl/skills-standaarden/compare/v0.9.9...v0.9.10) (2026-12-16)
+
+
+### Opgelost
+
+* **ls-fsc:** logvelden volgens fsc-logging spec, met trace_id en span_id ([#1057](https://github.com/developer-overheid-nl/skills-standaarden/issues/1057)) ([06391eb](https://github.com/developer-overheid-nl/skills-standaarden/commit/06391eb4a9783b6c6e10984ed2d6ac8122e9b3e4))
+
+## [0.9.9](https://github.com/developer-overheid-nl/skills-standaarden/compare/v0.9.8...v0.9.9) (2026-12-15)
+
+
+### Opgelost
+
+* **ls-api:** linktekst voorstelversie mod-geo v1.1.0 is geen versieclaim ([#1053](https://github.com/developer-overheid-nl/skills-standaarden/issues/1053)) ([236a086](https://github.com/developer-overheid-nl/skills-standaarden/commit/236a086e40c168ca156fa4d4a36100dcd38dd7e4))
+
+## [0.9.8](https://github.com/developer-overheid-nl/skills-standaarden/compare/v0.9.7...v0.9.8) (2026-12-12)
+
+
+### Opgelost
+
+* ADR vastgestelde versie naar v2.2.3 ([#1046](https://github.com/developer-overheid-nl/skills-standaarden/issues/1046)) ([8d5b3ba](https://github.com/developer-overheid-nl/skills-standaarden/commit/8d5b3baf2b79ca6f9dd7a2c71a5a15a42d82cd22))
+* **ls-api:** consultatie van module Pagination is gesloten ([#1050](https://github.com/developer-overheid-nl/skills-standaarden/issues/1050)) ([24229e1](https://github.com/developer-overheid-nl/skills-standaarden/commit/24229e11c1f9f3edbbaf455ee08b01fec1a08597))
+
+## [0.9.7](https://github.com/developer-overheid-nl/skills-standaarden/compare/v0.9.6...v0.9.7) (2026-12-09)
+
+
+### Opgelost
+
+* **ls-api:** valideer met de ADR Checker, geen losse rulesets meer ([#1032](https://github.com/developer-overheid-nl/skills-standaarden/issues/1032)) ([018ae6c](https://github.com/developer-overheid-nl/skills-standaarden/commit/018ae6c60b3f74c971116e54a870ac2a384e7ca4))
+* **ls-api:** voorstelversie API-mod-geospatial v1.1.0 met JSON-FG ([#1042](https://github.com/developer-overheid-nl/skills-standaarden/issues/1042)) ([89a2ef2](https://github.com/developer-overheid-nl/skills-standaarden/commit/89a2ef2f4c538b867ea51079ae76686e165967be))
+
+## [0.9.6](https://github.com/developer-overheid-nl/skills-standaarden/compare/v0.9.5...v0.9.6) (2026-12-05)
+
+
+### Opgelost
+
+* **ls-api:** Geospatial-module naar vastgestelde v1.0.4 ([#1030](https://github.com/developer-overheid-nl/skills-standaarden/issues/1030)) ([f15b84a](https://github.com/developer-overheid-nl/skills-standaarden/commit/f15b84a06587369368c547870e890c9b962cff3a))
+
+## [0.9.5](https://github.com/developer-overheid-nl/skills-standaarden/compare/v0.9.4...v0.9.5) (2026-12-03)
+
+
+### Opgelost
+
+* **ls-dk:** POLL-principe uit consultatieversie Grote Berichten 3.9 ([#1017](https://github.com/developer-overheid-nl/skills-standaarden/issues/1017)) ([82540e0](https://github.com/developer-overheid-nl/skills-standaarden/commit/82540e037ef6c6ec2cfc09c92ee6316db5269647))
+
+## [0.9.4](https://github.com/developer-overheid-nl/skills-standaarden/compare/v0.9.3...v0.9.4) (2026-11-07)
+
+
+### Opgelost
+
+* markeer ReSpec-template-Logius en fsc-regulated-area als gearchiveerd ([#996](https://github.com/developer-overheid-nl/skills-standaarden/issues/996)) ([55668ed](https://github.com/developer-overheid-nl/skills-standaarden/commit/55668ed512ad03cc89a910076bf127c4b683c0ad))
+
 ## [0.9.3](https://github.com/developer-overheid-nl/skills-standaarden/compare/v0.9.2...v0.9.3) (2026-10-30)
 
 

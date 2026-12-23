@@ -75,7 +75,7 @@ De beslisboom kent 55 standaarden. Deze plugins dekken er 27. De rest valt in dr
 | Skill | Domein | Repos | Beschrijving |
 |-------|--------|-------|-------------|
 | `/ls-dk` | Digikoppeling | 17 | Beveiligde gegevensuitwisseling (REST, ebMS2, WUS, GB), OIN |
-| `/ls-api` | API Design Rules | 9 | NL GOV API-standaard, Spectral linter, referentie-implementaties |
+| `/ls-api` | API Design Rules | 9 | NL GOV API-standaard, ADR Checker, referentie-implementaties |
 | `/ls-iam` | Identity & Access Management | 8 | OAuth 2.0 NL, OpenID Connect, AuthZEN, SAML |
 | `/ls-fsc` | Federated Service Connectivity | 7 | Federatief netwerk: inway/outway, contracten, service directory |
 | `/ls-logboek` | Logboek Dataverwerkingen | 8 | AVG-logging, OpenTelemetry, W3C Trace Context |
