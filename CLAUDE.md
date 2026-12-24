@@ -145,7 +145,8 @@ gh pr checkout <nr> && git commit --allow-empty -m "chore: trigger CI" && git pu
 - Body hash is leidend — ETag/Last-Modified wijzigingen worden genegeerd als body hash ongewijzigd is
 - Alleen zichtbare tekst telt mee (`extract_visible_text()`). Heeft de pagina een `<main>`, dan is de hash van de tekst daarbinnen leidend (`extract_main_text()`), zodat sitebrede mededelingen geen melding geven
 - Checksums state wordt opgeslagen in GitHub Actions cache (niet in de repo)
-- Maakt GitHub Issues aan bij gedetecteerde wijzigingen (na 3 opeenvolgende failures voor errors)
+- Maakt GitHub Issues aan bij gedetecteerde wijzigingen
+- Een onbereikbare bron wordt pas gemeld als die 3 kalenderdagen achtereen niet te laden is, met één issue per website. Hoe vaak de workflow op een dag draait maakt niet uit; de oorzaak per poging staat in de log van de run
 
 **Link monitoring** (`monitoring-links.yml`) draait dagelijks om 06:00 UTC met lychee.
 
@@ -170,7 +171,7 @@ Wanneer de monitoring een GitHub Issue aanmaakt, volg dit proces:
 4. Update `conflicts.md` als de discrepantie tussen tag en publicatie is veranderd
 5. Sluit het issue met een verwijzing naar de PR
 
-**Bron onbereikbaar (HTTP error na 3 dagen):**
+**Bron onbereikbaar (na 3 dagen, één issue per website met alle URLs in de tekst):**
 1. Controleer of de URL nog correct is (typo? verhuisd? directory-niveau 403?)
 2. Als de URL is verhuisd: update in de skill-bestanden
 3. Als de bron tijdelijk down is: wacht en sluit het issue als het weer werkt

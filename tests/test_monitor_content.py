@@ -1,16 +1,24 @@
 """Tests voor scripts/monitor_content.py."""
 
 import hashlib
+import json
+import sys
+from datetime import UTC, datetime
 from unittest.mock import call, patch
 
+import monitor_content
+import pytest
 import requests
 import responses
 from monitor_content import (
+    build_unreachable_issues,
     check_http_resource,
+    days_unreachable,
     detect_changes,
     extract_main_text,
     extract_visible_text,
     fetch_with_retry,
+    record_failure,
 )
 
 # --- extract_visible_text() ---
@@ -387,3 +395,112 @@ class TestCheckHttpResource:
         )
         result = check_http_resource("https://test.com/doc", hash_body=False)
         assert "body_sha256" not in result
+
+
+# --- onbereikbare bronnen ---
+
+
+class TestRecordFailure:
+    NOW = datetime(2026, 12, 24, 15, 0, tzinfo=UTC)
+
+    def test_eerste_storing_begint_nu(self):
+        previous = {
+            "state": {"body_sha256": "abc"},
+            "consecutive_failures": 0,
+            "last_checked": "2026-12-23T14:30:00Z",
+        }
+        entry = record_failure(previous, "HTTP 500", self.NOW)
+        assert entry["failing_since"] == "2026-12-24T15:00:00Z"
+        assert entry["state"] == {"body_sha256": "abc"}
+
+    def test_begin_van_storing_blijft_staan(self):
+        first = record_failure(None, "HTTP 500", datetime(2026, 12, 23, 14, 0, tzinfo=UTC))
+        second = record_failure(first, "Geen response", self.NOW)
+        assert second["failing_since"] == "2026-12-23T14:00:00Z"
+        assert second["consecutive_failures"] == 2
+
+    def test_oude_entry_zonder_failing_since(self):
+        previous = {
+            "state": {},
+            "consecutive_failures": 2,
+            "last_error": "Geen response",
+            "last_checked": "2026-12-24T10:58:53Z",
+        }
+        entry = record_failure(previous, "Geen response", self.NOW)
+        assert entry["failing_since"] == "2026-12-24T10:58:53Z"
+
+    @pytest.mark.parametrize(
+        ("now", "days"),
+        [
+            (datetime(2026, 12, 23, 23, 59, tzinfo=UTC), 0),
+            (datetime(2026, 12, 25, 23, 0, tzinfo=UTC), 2),
+            # Minder dan 72 uur later, wel drie kalenderdagen
+            (datetime(2026, 12, 26, 12, 0, tzinfo=UTC), 3),
+        ],
+    )
+    def test_kalenderdagen(self, now, days):
+        assert days_unreachable({"failing_since": "2026-12-23T16:30:00Z"}, now) == days
+
+
+class TestBuildUnreachableIssues:
+    @staticmethod
+    def _source(url):
+        return {
+            "url": url,
+            "type": "published_doc",
+            "skills": "test",
+            "error": "Geen response",
+            "failing_since": "2026-12-23T14:30:00Z",
+            "days": 3,
+        }
+
+    def test_een_issue_per_website(self):
+        urls = ["https://a.test/een", "https://b.test/x", "https://a.test/twee"]
+        issues = build_unreachable_issues([self._source(url) for url in urls])
+        assert [i["title"] for i in issues] == [
+            "[monitoring] Bron onbereikbaar: a.test",
+            "[monitoring] Bron onbereikbaar: b.test",
+        ]
+        assert "https://a.test/een" in issues[0]["body"]
+        assert "https://a.test/twee" in issues[0]["body"]
+        assert "https://b.test/x" not in issues[0]["body"]
+
+    def test_geen_bronnen(self):
+        assert build_unreachable_issues([]) == []
+
+
+class TestMainUnreachable:
+    URLS = ("https://a.test/een", "https://a.test/twee")
+
+    def _run(self, tmp_path, monkeypatch, entry):
+        """Draai main() met twee falende bronnen en geef (issues, nieuwe state) terug."""
+        manifest = tmp_path / "manifest.json"
+        checksums = tmp_path / "checksums.json"
+        urls = [{"url": u, "type": "published_doc", "skills": ["test"]} for u in self.URLS]
+        manifest.write_text(json.dumps({"urls": urls}))
+        checksums.write_text(json.dumps({u: entry for u in self.URLS}))
+        issues = []
+        monkeypatch.setattr(monitor_content, "API_DELAY", 0)
+        monkeypatch.setattr(monitor_content, "check_url", lambda _e: {"error": "Geen response"})
+        monkeypatch.setattr(monitor_content, "manage_issue", lambda i, dry_run: issues.extend(i))
+        monkeypatch.setattr(
+            sys,
+            "argv",
+            ["monitor_content.py", "--manifest", str(manifest), "--checksums", str(checksums)],
+        )
+        monitor_content.main()
+        return issues, json.loads(checksums.read_text())
+
+    def test_veel_runs_op_een_dag_geven_geen_issue(self, tmp_path, monkeypatch):
+        now = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+        entry = {"state": {}, "consecutive_failures": 9, "last_checked": now}
+        issues, state = self._run(tmp_path, monkeypatch, entry)
+        assert issues == []
+        assert state[self.URLS[0]]["consecutive_failures"] == 10
+        assert state[self.URLS[0]]["failing_since"] == now
+
+    def test_dagenlange_storing_geeft_een_issue(self, tmp_path, monkeypatch):
+        entry = {"state": {}, "consecutive_failures": 1, "failing_since": "2026-01-01T00:00:00Z"}
+        issues, _ = self._run(tmp_path, monkeypatch, entry)
+        assert len(issues) == 1
+        assert all(url in issues[0]["body"] for url in self.URLS)

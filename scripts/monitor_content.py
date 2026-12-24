@@ -18,13 +18,15 @@ import os
 import re
 import subprocess
 import time
+from datetime import UTC, datetime
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import requests
 
 GITHUB_API = "https://api.github.com"
 GITHUB_TOKEN = os.environ.get("GITHUB_TOKEN", "")
-CONSECUTIVE_FAILURE_THRESHOLD = 3
+UNREACHABLE_DAYS_THRESHOLD = 3
 USER_AGENT = "logius-standaarden-monitor/1.0"
 API_DELAY = 0.5  # Vertraging tussen API calls om rate limits te voorkomen
 
@@ -56,10 +58,13 @@ def fetch_with_retry(
             if resp.status_code in (429, 503):
                 retry_after = resp.headers.get("Retry-After")
                 wait = int(retry_after) if retry_after else delay
+                print(f"  Poging {attempt + 1}: HTTP {resp.status_code}")
                 time.sleep(wait)
                 continue
             return resp
-        except requests.RequestException:
+        except requests.RequestException as exc:
+            # Zonder deze regel is achteraf niet te zien waarom een bron onbereikbaar was
+            print(f"  Poging {attempt + 1}: {type(exc).__name__}: {exc}")
             if attempt < max_retries - 1:
                 time.sleep(delay)
     return None
@@ -253,6 +258,68 @@ def detect_changes(
     return changes
 
 
+def record_failure(previous: dict | None, error: str, now: datetime) -> dict:
+    """Maak de state-entry voor een bron die nu niet te laden is.
+
+    `failing_since` is het moment van de eerste mislukte check en blijft staan tot
+    een check weer lukt. Entries van vóór dit veld hebben alleen `last_checked`;
+    bij een lopende storing is dat het vroegste moment dat zeker mislukt was.
+    """
+    previous = previous or {}
+    timestamp = now.strftime("%Y-%m-%dT%H:%M:%SZ")
+    failures = previous.get("consecutive_failures", 0)
+    failing_since = previous.get("failing_since")
+    if not failing_since and failures > 0:
+        failing_since = previous.get("last_checked")
+    return {
+        "state": previous.get("state", {}),
+        "consecutive_failures": failures + 1,
+        "failing_since": failing_since or timestamp,
+        "last_error": error,
+        "last_checked": timestamp,
+    }
+
+
+def days_unreachable(entry: dict, now: datetime) -> int:
+    """Aantal kalenderdagen (UTC) sinds de eerste mislukte check.
+
+    Kalenderdagen in plaats van 24-uursblokken, omdat GitHub de geplande run
+    elke dag op een ander tijdstip start.
+    """
+    return (now.date() - datetime.fromisoformat(entry["failing_since"]).date()).days
+
+
+def build_unreachable_issues(sources: list[dict]) -> list[dict]:
+    """Bundel onbereikbare bronnen tot één issue per website."""
+    by_host: dict[str, list[dict]] = {}
+    for source in sources:
+        by_host.setdefault(urlsplit(source["url"]).netloc, []).append(source)
+
+    issues = []
+    for host, group in by_host.items():
+        lines = "\n".join(
+            f"- {s['url']}\n"
+            f"  - **Onbereikbaar sinds:** {s['failing_since'][:10]} ({s['days']} dagen)\n"
+            f"  - **Fout:** {s['error']}\n"
+            f"  - **Type:** {s['type']}\n"
+            f"  - **Skill(s):** {s['skills']}"
+            for s in group
+        )
+        issues.append(
+            {
+                "title": f"[monitoring] Bron onbereikbaar: {host}",
+                "body": (
+                    f"Op **{host}** zijn bronnen al minstens {UNREACHABLE_DAYS_THRESHOLD} dagen "
+                    f"onbereikbaar (aantal: {len(group)}).\n\n"
+                    f"{lines}\n\n"
+                    f"Controleer of de URL's nog correct zijn."
+                ),
+                "labels": "monitoring,content-changed",
+            }
+        )
+    return issues
+
+
 def manage_issue(
     changes: list[dict],
     dry_run: bool = False,
@@ -381,6 +448,7 @@ def main() -> None:
     is_first_run = len(checksums) == 0
 
     issues_to_create: list[dict] = []
+    unreachable: list[dict] = []
     new_checksums: dict = {}
 
     total = len(entries)
@@ -398,28 +466,23 @@ def main() -> None:
         current = check_url(entry)
         previous = checksums.get(url)
 
-        # Error handling met 3-daagse drempel
+        # Pas melden als de bron een aantal dagen achtereen onbereikbaar is
         if "error" in current:
-            fail_count = (previous or {}).get("consecutive_failures", 0) + 1
-            new_checksums[url] = {
-                "state": (previous or {}).get("state", {}),
-                "consecutive_failures": fail_count,
-                "last_error": current["error"],
-                "last_checked": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-            }
+            now = datetime.now(UTC)
+            failure = record_failure(previous, current["error"], now)
+            new_checksums[url] = failure
+            days = days_unreachable(failure, now)
+            print(f"  Onbereikbaar sinds {failure['failing_since']}: {current['error']}")
 
-            if fail_count >= CONSECUTIVE_FAILURE_THRESHOLD and not is_first_run:
-                issues_to_create.append(
+            if days >= UNREACHABLE_DAYS_THRESHOLD and not is_first_run:
+                unreachable.append(
                     {
-                        "title": f"[monitoring] Bron onbereikbaar: {url}",
-                        "body": (
-                            f"De bron **{url}** is al {fail_count} dagen onbereikbaar.\n\n"
-                            f"- **Type:** {url_type}\n"
-                            f"- **Skill(s):** {skills}\n"
-                            f"- **Fout:** {current['error']}\n\n"
-                            f"Controleer of de URL nog correct is."
-                        ),
-                        "labels": "monitoring,content-changed",
+                        "url": url,
+                        "type": url_type,
+                        "skills": skills,
+                        "error": current["error"],
+                        "failing_since": failure["failing_since"],
+                        "days": days,
                     }
                 )
             continue
@@ -452,6 +515,8 @@ def main() -> None:
                 }
             )
 
+    issues_to_create.extend(build_unreachable_issues(unreachable))
+
     # Sla state op (niet bij --dry-run, zodat dezelfde wijzigingen opnieuw gedetecteerd worden)
     if not args.dry_run:
         if args.type != "all":
@@ -465,7 +530,7 @@ def main() -> None:
     if is_first_run:
         print(f"\nEerste run: baseline opgeslagen voor {len(new_checksums)} URLs")
     else:
-        print(f"\n{len(issues_to_create)} wijzigingen gedetecteerd")
+        print(f"\n{len(issues_to_create)} issues te melden")
 
     # Maak issues aan
     manage_issue(issues_to_create, dry_run=args.dry_run)
