@@ -4,7 +4,8 @@
 Vergelijkt de huidige staat van URLs met een opgeslagen checksums.json.
 Verschillende detectiemethoden per URL-type:
 - github_repo: GitHub API (commit SHA, laatste tag, archived status)
-- published_doc/draft_doc/forum: HTTP ETag/Last-Modified + SHA256 van genormaliseerde body
+- published_doc/draft_doc/forum: HTTP ETag/Last-Modified + SHA256 van de zichtbare
+  tekst; heeft de pagina een <main>, dan telt alleen de tekst daarbinnen
 
 Maakt GitHub Issues aan bij gedetecteerde wijzigingen.
 """
@@ -85,6 +86,16 @@ def extract_visible_text(html: str) -> str:
     return text
 
 
+def extract_main_text(html: str) -> str:
+    """Extraheer de zichtbare tekst binnen <main>, of "" als die er niet is.
+
+    Kop, voet en sitebrede mededelingen vallen erbuiten. Een wijziging daarin
+    zou anders op elke pagina van dezelfde site een melding geven.
+    """
+    match = re.search(r"<main(?:\s[^>]*)?>(.*)</main>", html, flags=re.DOTALL)
+    return extract_visible_text(match.group(1)) if match else ""
+
+
 def check_github_repo(url: str) -> dict:
     """Check GitHub repo status via API."""
     # Extraheer org/repo uit URL
@@ -148,6 +159,9 @@ def check_http_resource(url: str, hash_body: bool = True) -> dict:
     if hash_body and resp.text:
         visible_text = extract_visible_text(resp.text)
         result["body_sha256"] = hashlib.sha256(visible_text.encode()).hexdigest()
+        main_text = extract_main_text(resp.text)
+        if main_text:
+            result["main_sha256"] = hashlib.sha256(main_text.encode()).hexdigest()
 
     return result
 
@@ -217,9 +231,11 @@ def detect_changes(
 
     # HTTP resources - alleen vergelijken als de key ook in de vorige state bestond
     body_hash_available = "body_sha256" in current and "body_sha256" in prev_state
-    body_hash_changed = body_hash_available and current["body_sha256"] != prev_state["body_sha256"]
-
-    if body_hash_changed:
+    if "main_sha256" in current and "main_sha256" in prev_state:
+        if current["main_sha256"] != prev_state["main_sha256"]:
+            changes.append("Content is gewijzigd (hash van de hoofdtekst verschilt)")
+    elif body_hash_available and current["body_sha256"] != prev_state["body_sha256"]:
+        # Ook van toepassing als <main> is verschenen of verdwenen
         changes.append("Content is gewijzigd (body hash verschilt)")
 
     # ETag/Last-Modified alleen rapporteren als er GEEN body hash beschikbaar is
