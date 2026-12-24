@@ -8,6 +8,7 @@ import responses
 from monitor_content import (
     check_http_resource,
     detect_changes,
+    extract_main_text,
     extract_visible_text,
     fetch_with_retry,
 )
@@ -102,6 +103,25 @@ class TestExtractVisibleText:
 # --- detect_changes() ---
 
 
+class TestExtractMainText:
+    def test_alleen_tekst_binnen_main(self):
+        html = (
+            "<body><header>Let op: storing</header>"
+            '<main id="content" class="x"><h1>Titel</h1><p>Tekst</p></main>'
+            "<footer>Contact</footer></body>"
+        )
+        assert extract_main_text(html) == "Titel Tekst"
+
+    def test_zonder_main(self):
+        assert extract_main_text("<body><p>Tekst</p></body>") == ""
+
+    def test_ander_element_met_main_als_voorvoegsel(self):
+        assert extract_main_text("<body><main-nav>Menu</main-nav></body>") == ""
+
+    def test_main_zonder_tekst(self):
+        assert extract_main_text("<main><script>laad()</script></main>") == ""
+
+
 class TestDetectChanges:
     def test_eerste_run_geen_changes(self):
         """Eerste run (previous=None) geeft geen changes."""
@@ -145,6 +165,31 @@ class TestDetectChanges:
         changes = detect_changes("https://example.com", current, previous)
         assert len(changes) == 1
         assert "body hash" in changes[0]
+
+    def test_alleen_kop_of_voet_gewijzigd(self):
+        prev = {"state": {"body_sha256": "aaa", "main_sha256": "mmm", "etag": "e1"}}
+        current = {"body_sha256": "bbb", "main_sha256": "mmm", "etag": "e2"}
+        assert detect_changes("https://test.com", current, prev) == []
+
+    def test_hoofdtekst_gewijzigd(self):
+        prev = {"state": {"body_sha256": "aaa", "main_sha256": "mmm"}}
+        current = {"body_sha256": "bbb", "main_sha256": "nnn"}
+        changes = detect_changes("https://test.com", current, prev)
+        assert len(changes) == 1
+        assert "hoofdtekst" in changes[0]
+
+    def test_overgang_zonder_opgeslagen_main_hash(self):
+        """State van voor de main-hash: vergelijk nog een keer op de body hash."""
+        prev = {"state": {"body_sha256": "aaa", "etag": "e1"}}
+        same = {"body_sha256": "aaa", "main_sha256": "mmm", "etag": "e2"}
+        changed = {"body_sha256": "bbb", "main_sha256": "mmm", "etag": "e2"}
+        assert detect_changes("https://test.com", same, prev) == []
+        assert len(detect_changes("https://test.com", changed, prev)) == 1
+
+    def test_main_verdwenen(self):
+        prev = {"state": {"body_sha256": "aaa", "main_sha256": "mmm"}}
+        current = {"body_sha256": "bbb"}
+        assert len(detect_changes("https://test.com", current, prev)) == 1
 
     def test_etag_suppressie_bij_body_change(self):
         """Als body hash al gewijzigd is, wordt ETag change onderdrukt."""
@@ -290,6 +335,19 @@ class TestCheckHttpResource:
         assert result["last_modified"] == "Mon, 01 Jan 2024 00:00:00 GMT"
         expected_hash = hashlib.sha256(extract_visible_text(body).encode()).hexdigest()
         assert result["body_sha256"] == expected_hash
+
+    @responses.activate
+    def test_main_hash_naast_body_hash(self):
+        html = "<body><header>Kop</header><main><p>Tekst</p></main></body>"
+        responses.add(responses.GET, "https://test.com/doc", body=html, status=200)
+        result = check_http_resource("https://test.com/doc")
+        assert result["body_sha256"] == hashlib.sha256(b"Kop Tekst").hexdigest()
+        assert result["main_sha256"] == hashlib.sha256(b"Tekst").hexdigest()
+
+    @responses.activate
+    def test_geen_main_hash_zonder_main(self):
+        responses.add(responses.GET, "https://test.com/doc", body="<p>Tekst</p>", status=200)
+        assert "main_sha256" not in check_http_resource("https://test.com/doc")
 
     @responses.activate
     def test_error_response(self):

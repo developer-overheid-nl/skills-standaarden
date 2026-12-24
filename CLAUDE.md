@@ -143,7 +143,7 @@ gh pr checkout <nr> && git commit --allow-empty -m "chore: trigger CI" && git pu
 - Checkt GitHub repos via API (commit SHA, tags, archived status)
 - Checkt HTTP resources via ETag/Last-Modified + SHA256 body hash
 - Body hash is leidend — ETag/Last-Modified wijzigingen worden genegeerd als body hash ongewijzigd is
-- `normalize_html()` filtert dynamische content: timestamps, nonces, cache-busters, Drupal CMS hashes
+- Alleen zichtbare tekst telt mee (`extract_visible_text()`). Heeft de pagina een `<main>`, dan is de hash van de tekst daarbinnen leidend (`extract_main_text()`), zodat sitebrede mededelingen geen melding geven
 - Checksums state wordt opgeslagen in GitHub Actions cache (niet in de repo)
 - Maakt GitHub Issues aan bij gedetecteerde wijzigingen (na 3 opeenvolgende failures voor errors)
 
@@ -178,7 +178,7 @@ Wanneer de monitoring een GitHub Issue aanmaakt, volg dit proces:
 
 **False positive (dynamische content, geen echte wijziging):**
 1. Identificeer de oorzaak (CMS cache rebuild, nonce rotatie, timestamp, etc.)
-2. Voeg een normalisatieregel toe aan `normalize_html()` in `scripts/monitor_content.py`
+2. Pas `extract_visible_text()` of `extract_main_text()` aan in `scripts/monitor_content.py`, ook in skills-geo en skills-internet (het script is in de drie repos gelijk)
 3. Voeg tests toe in `tests/test_monitor_content.py`
 4. Als een hele URL niet gemonitord hoeft te worden: voeg een exclude-patroon toe aan `EXCLUDE_PATTERNS` in `scripts/extract_urls.py`
 5. Sluit het false positive issue
